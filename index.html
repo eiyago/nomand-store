@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nomand Store · Curadoria de luxo sob consulta</title>
+<meta name="description" content="Nomand Store: moda masculina, feminina e infantil, bolsas de grife, eletrônicos Apple, drones e perfumaria árabe e importada. Vitrine sob consulta — peça seu orçamento pelo WhatsApp.">
+<meta name="theme-color" content="#0a0a09">
+<meta property="og:title" content="Nomand Store · Curadoria de luxo sob consulta">
+<meta property="og:description" content="Moda das grandes maisons, bolsas, Apple e perfumaria árabe e importada. Orçamento pelo WhatsApp.">
+<meta property="og:image" content="img/logo.jpg">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nomand">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">Vitrine <b>sem preços</b> — cada peça é orçada individualmente pelo WhatsApp, sem compromisso</div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand" aria-label="Nomand Store — início">
+      <img src="img/logo.jpg" alt="">
+      <span><strong>NOMAND</strong><small>STORE</small></span>
+    </a>
+    <ul class="menu" id="menu"></ul>
+    <a class="btn btn-gold" data-wa="Olá, Nomand Store! Gostaria de um orçamento." data-src="header" href="#">Pedir orçamento</a>
+    <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero grain">
+    <div class="hero-bg"></div>
+    <div class="wrap hero-in">
+      <div>
+        <h1><span>O extraordinário,</span><span><em>sob consulta.</em></span></h1>
+        <p class="lead">Moda das grandes maisons, bolsas de grife, Apple, drones e a perfumaria árabe e de nicho mais desejada.</p>
+        <label for="askIn" class="ask-q">Quer algum produto que não achou no site? <span>Mande uma mensagem para encontrarmos para você.</span></label>
+        <form class="ask" id="ask">
+                    <input id="askIn" placeholder="Ex.: iPhone 18 Pro Max 1TB, Lattafa Asad, bolsa Fendi…" autocomplete="off">
+          <button class="btn btn-gold" type="submit"><svg class="wa-ico"><use href="#i-wa"/></svg>Enviar mensagem</button>
+        </form>
+        <p class="ask-note">Resposta direta pelo WhatsApp. Sem cadastro, sem compromisso.</p>
+        <div class="chips" id="quick">
+          <button class="chip" type="button">iPhone 18 Pro Max</button>
+          <button class="chip" type="button">Apple Watch Ultra 3</button>
+          <button class="chip" type="button">Perfume árabe</button>
+          <button class="chip" type="button">Drone</button>
+          <button class="chip" type="button">Bolsa de grife</button>
+        </div>
+        <p class="houses" aria-label="Algumas das maisons em vitrine">Boss · Ralph Lauren · Fendi · Valentino · Bottega Veneta · Apple · Lattafa · Creed · Xerjoff · Golden Goose</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><canvas id="globe"></canvas><img class="emblem" src="img/emblem.png" alt="" width="440" height="440"></div>
+    </div>
+  </section>
+
+  <!-- UNIVERSOS -->
+  <section id="universos">
+    <div class="wrap">
+      <div class="head">
+        <div><h2 class="serif">Escolha por onde começar</h2></div>
+        <p>Uma seleção editada das peças mais procuradas. O catálogo completo vai muito além — basta perguntar.</p>
+      </div>
+      <div class="unis" id="unis"></div>
+    </div>
+  </section>
+
+  <!-- BOLSAS (parte feminina extra) -->
+  <section id="maison" class="maison grain">
+    <div class="maison-bg" id="maisonBg"></div>
+    <div class="wrap maison-in">
+      <div class="maison-txt">
+        <h2>A Maison<br><em>das Bolsas</em></h2>
+        <p>Valentino, Fendi, Bottega Veneta, Dolce &amp; Gabbana, Marc Jacobs, JW Pei e outras maisons. Clutches, totes, bolsas de mão e carteiras — escolha a sua e consulte disponibilidade.</p>
+        <div class="maison-acts">
+          <a class="btn btn-gold" href="#vitrine" data-go="bolsas">Ver todas as bolsas</a>
+          <a class="btn btn-ghost" href="#" data-wa="Olá, Nomand Store! Procuro uma bolsa específica: " data-src="maison">Procuro um modelo</a>
+        </div>
+      </div>
+      <div class="rail" id="rail" aria-label="Bolsas em destaque"></div>
+    </div>
+  </section>
+
+  <!-- VITRINE -->
+  <section id="vitrine">
+    <div class="tabs"><div class="wrap tabs-in" id="tabs" role="tablist"></div></div>
+    <div class="wrap">
+      <div class="head" style="margin-bottom:22px">
+        <div><h2 class="serif" id="vTitle">Homem</h2></div>
+        <p id="vDesc"></p>
+      </div>
+      <div class="tools">
+        <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Buscar marca ou produto nesta categoria" autocomplete="off"></label>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="subs" id="subs"></div>
+      <div class="grid" id="grid"></div>
+      <div class="pager"><button class="btn btn-ghost" id="moreItems">Ver mais peças</button></div>
+
+      <div class="more">
+        <div>
+          <h3>Não encontrou o que procura? Temos muito mais opções.</h3>
+          <p>Outros modelos, cores, tamanhos, capacidades e fragrâncias estão disponíveis sob encomenda. Envie o nome ou uma foto do produto e retornamos com o orçamento.</p>
+        </div>
+        <a class="btn btn-gold" id="moreBtn" href="#" data-src="mais-opcoes" data-wa="Olá, Nomand Store! Procuro um produto que não encontrei no site: ">Consultar outro produto</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como">
+    <div class="wrap">
+      <div class="head"><div><h2 class="serif">Como funciona</h2></div>
+      <p>Sem carrinho, sem preço fixo na tela: cada pedido recebe atenção individual.</p></div>
+      <div class="steps">
+        <div class="step"><b>01</b><h3>Escolha</h3><p>Navegue pela vitrine ou descreva o produto que deseja — modelo, cor, tamanho ou fragrância.</p></div>
+        <div class="step"><b>02</b><h3>Envie a mensagem</h3><p>Um toque em “Consultar” abre o WhatsApp com o produto já descrito na mensagem.</p></div>
+        <div class="step"><b>03</b><h3>Receba o orçamento</h3><p>Confirmamos disponibilidade, condições e prazo de entrega diretamente com você.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PEDIDO -->
+  <section id="pedido" class="grain">
+    <div class="hero-bg"></div>
+    <div class="wrap req">
+      <div>
+        <h2>Não está na vitrine?<br><em>Nós encontramos.</em></h2>
+        <p>Eletrônicos, perfumes, moda, bolsas, acessórios ou presentes: conte o que você procura e nossa curadoria localiza a peça para você.</p>
+      </div>
+      <form class="form" id="reqForm">
+        <div class="row">
+          <label>Seu nome<input name="nome" autocomplete="given-name" placeholder="Como podemos te chamar"></label>
+          <label>Categoria<select name="cat" id="reqCat"></select></label>
+        </div>
+        <label>Produto desejado<input name="produto" required placeholder="Ex.: MacBook Pro M5 14&quot; ou Xerjoff Naxos"></label>
+        <label>Detalhes (opcional)<textarea name="det" placeholder="Cor, tamanho, capacidade, quantidade, prazo…"></textarea></label>
+        <button class="btn btn-gold" type="submit"><svg class="wa-ico"><use href="#i-wa"/></svg>Enviar pelo WhatsApp</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#top" class="brand"><img src="img/logo.jpg" alt=""><span><strong>NOMAND</strong><small>STORE</small></span></a>
+        <p style="margin-top:18px;max-width:340px">Curadoria de moda, bolsas, tecnologia e perfumaria importada. Atendimento personalizado e orçamento sob consulta.</p>
+      </div>
+      <ul id="footCats"><li class="eyebrow" style="margin-bottom:6px">Vitrine</li></ul>
+      <ul>
+        <li class="eyebrow" style="margin-bottom:6px">Contato</li>
+        <li><a href="#" data-wa="Olá, Nomand Store!" data-src="footer">WhatsApp</a></li>
+        <li><a href="#pedido">Pedido especial</a></li>
+      </ul>
+    </div>
+    <div class="fine">
+      <span><span id="secret">©</span> <span id="yr"></span> Nomand Store. Imagens meramente ilustrativas; disponibilidade e condições confirmadas no atendimento.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="#" data-wa="Olá, Nomand Store! Gostaria de atendimento." data-src="flutuante" aria-label="Falar no WhatsApp"><svg><use href="#i-wa"/></svg></a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></symbol>
+</svg>
+
+<script src="app.js"></script>
+<script src="globe-dots.js" defer></script>
+<script src="globe.js" defer></script>
+</body>
+</html>
