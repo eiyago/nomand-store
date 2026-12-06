@@ -57,7 +57,10 @@ document.addEventListener('click', e => {
 });
 
 /* --- catálogo --- */
-const byCat = id => S().products.filter(p => p.c === id);
+let idx = null; // índice por categoria + texto de busca, montado uma vez
+const hay = new WeakMap();
+const byCat = id => { if (!idx) { idx = {}; S().products.forEach(p => (idx[p.c] ||= []).push(p)); } return idx[id] || []; };
+const text = p => { let h = hay.get(p); if (h === undefined) hay.set(p, h = norm(p.b + ' ' + p.n + ' ' + p.s)); return h; };
 const card = (p, cls = '') => {
   const label = p.b + ' — ' + p.n;
   return `<article class="card ${cls}">
@@ -81,23 +84,28 @@ function renderStatic() {
   $('#reqCat').innerHTML = CATS.map(c => `<option>${c.t}</option>`).join('') + '<option>Outro</option>';
   const cov = S().covers || {};
   $('#unis').innerHTML = CATS.map((c, i) => `<a class="uni" href="#vitrine" data-go="${c.id}">
-      <img src="${esc(cov[c.id] || 'img/cat/' + c.id + '.jpg')}" alt="" loading="lazy">
+      <img src="${esc(cov[c.id] || 'img/cat/' + c.id + '.webp')}" alt="" loading="lazy" decoding="async">
       <h3>${c.t}</h3><small>${byCat(c.id).length.toLocaleString('pt-BR')} peças · mais sob consulta</small></a>`).join('');
-  $('#maisonBg').style.backgroundImage = `url("${cov.bolsas || 'img/cat/bolsas.jpg'}")`;
+  $('#maisonBg').style.backgroundImage = `url("${cov.bolsas || 'img/cat/bolsas.webp'}")`;
   const bags = byCat('bolsas');
   const feat = bags.filter(p => /valentino|fendi|bottega|dolce|marc jacobs|versace|prada|gucci|saint laurent|jw pei/i.test(p.b));
   $('#rail').innerHTML = (feat.length >= 6 ? feat : bags).slice(0, 12).map(p => card(p, 'in')).join('');
 }
 
 let cur = 'homem', sub = '', q = '', shown = PAGE;
-const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -40px'}) : null;
 
 function list() {
   let items = byCat(cur);
   if (sub) items = items.filter(p => p.s === sub);
-  if (q) { const t = norm(q).split(/\s+/); items = items.filter(p => { const h = norm(p.b + ' ' + p.n + ' ' + p.s); return t.every(w => h.includes(w)); }); }
+  if (q) { const t = norm(q).split(/\s+/); items = items.filter(p => { const h = text(p); return t.every(w => h.includes(w)); }); }
   return items;
 }
+function pager(items) {
+  $('#count').textContent = items.length ? `${Math.min(shown, items.length).toLocaleString('pt-BR')} de ${items.length.toLocaleString('pt-BR')} peças` : '';
+  $('#moreItems').parentElement.hidden = shown >= items.length;
+}
+/* ao trocar de categoria no meio da lista, volta ao começo dela */
+const toTop = () => { const v = $('#vitrine'); if (v.getBoundingClientRect().top < 70) v.scrollIntoView(); };
 function render(keep) {
   const c = CATS.find(x => x.id === cur);
   if (!keep) shown = PAGE;
@@ -112,23 +120,28 @@ function render(keep) {
   $('#subs').innerHTML = subs.length > 1 ? [`<button class="chip ${!sub ? 'on' : ''}" data-sub="">Todos</button>`, ...subs.map(s => `<button class="chip ${sub === s ? 'on' : ''}" data-sub="${esc(s)}">${esc(s)} <span style="opacity:.55">${counts[s]}</span></button>`)].join('') : '';
   const items = list();
   $('#grid').innerHTML = items.length ? items.slice(0, shown).map(p => card(p)).join('') : `<p class="empty">Nada encontrado aqui — mas provavelmente temos. <a href="#" data-wa="Olá, Nomand Store! Procuro: ${esc(q)}" data-src="busca-vazia" style="color:var(--gold-2);text-decoration:underline">Peça pelo WhatsApp</a>.</p>`;
-  $('#count').textContent = items.length ? `${Math.min(shown, items.length).toLocaleString('pt-BR')} de ${items.length.toLocaleString('pt-BR')} peças` : '';
-  $('#moreItems').parentElement.hidden = shown >= items.length;
-  $$('#grid .card').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+  pager(items);
   $('#moreBtn').dataset.wa = `Olá, Nomand Store! Procuro um produto de ${c.t} que não encontrei no site: `;
 }
 /* ao abrir um produto, guarda o ponto da vitrine para o botão Voltar */
 const BACK = 'nomand_back';
-document.addEventListener('click', e => { if (e.target.closest('.card .pl')) try { sessionStorage.setItem(BACK, JSON.stringify({cur, sub, q, shown, y: scrollY})); } catch (err) {} });
+document.addEventListener('click', e => {
+  const a = e.target.closest('.card .pl'); if (!a) return;
+  const id = new URL(a.href).searchParams.get('id'), p = S().products.find(x => x.i === id);
+  try { sessionStorage.setItem(BACK, JSON.stringify({cur, sub, q, shown, y: scrollY})); if (p && !p._new) sessionStorage.setItem('nomand_p', JSON.stringify({p, s: S().settings})); } catch (err) {}
+});
 /* não deixa #seção no endereço: senão, ao reabrir, o site começaria no meio */
 addEventListener('hashchange', () => { if (location.hash && location.hash !== '#admin') history.replaceState(null, '', location.pathname); });
 
-window.NOMAND.render = () => { renderStatic(); render(true); };
+window.NOMAND.render = () => { idx = null; renderStatic(); render(true); };
 
-$('#tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) { cur = t.dataset.tab; sub = ''; q = ''; $('#q').value = ''; render(); } });
-$('#subs').addEventListener('click', e => { const t = e.target.closest('[data-sub]'); if (t) { sub = t.dataset.sub; render(); } });
-let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim(); render(); }, 180); });
-$('#moreItems').addEventListener('click', () => { shown += PAGE * 2; render(true); });
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) { cur = t.dataset.tab; sub = ''; q = ''; $('#q').value = ''; render(); toTop(); } });
+$('#subs').addEventListener('click', e => { const t = e.target.closest('[data-sub]'); if (t) { const x = $('#subs').scrollLeft; sub = t.dataset.sub; render(); $('#subs').scrollLeft = x; toTop(); } });
+let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim(); render(); }, 60); });
+$('#moreItems').addEventListener('click', () => { // só acrescenta os novos, sem refazer a lista
+  const items = list(), from = shown; shown += PAGE * 2;
+  $('#grid').insertAdjacentHTML('beforeend', items.slice(from, shown).map(p => card(p)).join('')); pager(items);
+});
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (!g) return;
   cur = g.dataset.go; sub = ''; q = ''; $('#q').value = ''; render();
@@ -164,7 +177,7 @@ $('#secret').addEventListener('click', () => {
 });
 
 $('#yr').textContent = new Date().getFullYear();
-fetch('catalog.json?v=' + Date.now()).then(r => r.json()).then(data => {
+(window.NM_CAT || fetch('catalog.json').then(r => r.json())).then(data => {
   window.NOMAND.catalog = data;
   const E = window.NM_ENTRY || {}, qs = new URLSearchParams(E.search || '');
   let back = null;
@@ -178,3 +191,4 @@ fetch('catalog.json?v=' + Date.now()).then(r => r.json()).then(data => {
   if (location.hash === '#admin') openAdmin();
 }).catch(() => { $('#grid').innerHTML = '<p class="empty">Não foi possível carregar a vitrine. Atualize a página.</p>'; });
 track('view');
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

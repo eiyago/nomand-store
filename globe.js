@@ -30,6 +30,7 @@
     s.addColorStop(0, '#1a1712'); s.addColorStop(1, '#070706');
     ctx.fillStyle = s; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
     const r0 = Math.max(.45, R / 260);
+    const paths = Array.from({length: 20}, () => null);
     for (let i = 0; i < N; i++) {
       const lo = lon[i] + rot;
       const x0 = cl[i] * Math.sin(lo), y0 = sl[i], z0 = cl[i] * Math.cos(lo);
@@ -38,10 +39,10 @@
       const px = c + x0 * R, py = c - y * R;
       // luz: mais brilho a noroeste, borda escurece
       const lit = .35 + .65 * Math.max(0, (-x0 * .45 + y * .35 + z * .82));
-      ctx.globalAlpha = Math.min(1, .25 + z * .9) * lit;
-      ctx.fillStyle = z > .55 ? '#e2c88d' : '#c8a55a';
-      ctx.fillRect(px - r0, py - r0, r0 * 2, r0 * 2);
+      const k = Math.min(9, Math.min(1, .25 + z * .9) * lit * 10 | 0) + (z > .55 ? 10 : 0);
+      (paths[k] ||= new Path2D()).rect(px - r0, py - r0, r0 * 2, r0 * 2);
     }
+    paths.forEach((p, k) => { if (p) { ctx.globalAlpha = (k % 10 + .5) / 10; ctx.fillStyle = k > 9 ? '#e2c88d' : '#c8a55a'; ctx.fill(p); } });
     ctx.globalAlpha = 1;
     // linha do contorno
     ctx.strokeStyle = 'rgba(200,165,90,.22)'; ctx.lineWidth = 1;
@@ -49,6 +50,7 @@
   }
   function loop(t) {
     if (!running) return;
+    if (last && t - last < 31) { requestAnimationFrame(loop); return; } // 30 quadros/s bastam para um giro lento
     const dt = Math.min(64, t - (last || t)); last = t;
     rot += dt * 0.00011;           // ~1 volta a cada ~57s
     draw();

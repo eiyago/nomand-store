@@ -7,7 +7,6 @@ const IG = 'https://www.instagram.com/nomad_store_envios/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const NS = 48, shard = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % NS; };
 const id = new URLSearchParams(location.search).get('id') || '';
 let settings = {}, size = '';
 const waNumber = () => (settings.whatsapp || '').replace(/\D/g, '');
@@ -80,7 +79,7 @@ function gallery(imgs, alt) {
     document.querySelectorAll('#galThumbs button').forEach((b, i) => b.toggleAttribute('aria-current', i === k));
   };
   sync();
-  main.addEventListener('scroll', () => requestAnimationFrame(sync), {passive: true});
+  main.onscroll = () => requestAnimationFrame(sync);
   $('#galThumbs').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.k); };
   $('#gPrev').onclick = () => go(Math.max(0, cur() - 1));
   $('#gNext').onclick = () => go(Math.min(imgs.length - 1, cur() + 1));
@@ -103,24 +102,22 @@ function notFound() {
   document.querySelector('.gal').hidden = true;
 }
 
-Promise.all([
-  fetch('catalog.json?v=' + Date.now()).then(r => r.json()),
-  fetch('d/' + shard(id) + '.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-]).then(([cat, det]) => {
-  settings = cat.settings || {};
-  fillContacts(settings);
-  const p = cat.products.find(x => x.i === id);
-  if (!p) return notFound();
-  const d = det[id] || {};
+/* 1) nome e foto na hora (dados do cartão clicado); 2) detalhes; 3) confere com o catálogo e monta os relacionados */
+const catOf = p => CATS.find(x => x.id === p.c) || {t: ''};
+function head(p) {
   const c = CATS.find(x => x.id === p.c) || {t: ''};
   document.title = `${p.b} ${p.n} · Nomand Store`;
   $('#crumbs').innerHTML = `<a href="index.html">Início</a><span>/</span><a href="index.html?c=${p.c}#vitrine">${esc(c.t)}</a>${p.s && p.s !== c.t ? `<span>/</span><a href="index.html?c=${p.c}&s=${encodeURIComponent(p.s)}#vitrine">${esc(p.s)}</a>` : ''}`;
   $('#pBrand').textContent = p.b; $('#pBrand').href = `index.html?c=${p.c}&q=${encodeURIComponent(p.b)}#vitrine`;
   $('#pName').textContent = p.n;
   $('#pSub').textContent = [c.t, p.s !== c.t ? p.s : ''].filter(Boolean).join(' · ') + ' · Sob consulta';
+}
+function body(p, d) {
+  size = '';
   const imgs = (d.g && d.g.length ? d.g : [p.m]).filter(Boolean);
   if (!imgs.includes(p.m) && p.m && !(d.g && d.g.length)) imgs.unshift(p.m);
   gallery(imgs, p.b + ' ' + p.n);
+
 
   // tamanhos (vão na mensagem)
   const facts = (d.f || []).slice();
@@ -153,6 +150,9 @@ Promise.all([
   $('#pFacts').hidden = !facts.length;
   $('#pdp').removeAttribute('aria-busy');
 
+}
+function related(cat, p) {
+  const c = catOf(p);
   // relacionados: mesma subcategoria, depois mesma marca/categoria
   const same = cat.products.filter(x => x.i !== p.i && x.c === p.c);
   const pool = [...same.filter(x => x.s === p.s && x.b === p.b), ...same.filter(x => x.s === p.s && x.b !== p.b), ...same.filter(x => x.s !== p.s)];
@@ -164,4 +164,31 @@ Promise.all([
     $('#relAll').textContent = `Ver tudo em ${p.s || c.t}`;
     $('#related').innerHTML = rel.map(card).join('');
   }
-}).catch(notFound);
+}
+let shownP = '', first = null;
+const bare = p => JSON.stringify(p, (k, v) => k[0] === '_' ? undefined : v);
+function show(p) {
+  shownP = bare(p) + JSON.stringify(settings);
+  fillContacts(settings); head(p);
+  if (!first) gallery(first = [p.m], p.b + ' ' + p.n);
+  return window.NM_DET.then(det => {
+    if (shownP !== bare(p) + JSON.stringify(settings)) return;
+    const d = det[id] || {}, g = (d.g || [])[0];
+    body(p, {...d, g: g && g !== p.m ? [p.m] : d.g}); // texto e botão já; foto grande entra quando estiver pronta
+    if (g && g !== p.m) { const im = new Image(); im.src = g; im.decode().catch(() => {}).then(() => gallery(d.g, p.b + ' ' + p.n)); }
+  });
+}
+try { const c = JSON.parse(sessionStorage.getItem('nomand_p')); if (c && c.p.i === id) { settings = c.s || {}; show(c.p); } } catch (e) {}
+window.NM_CAT.then(cat => {
+  const p = cat.products.find(x => x.i === id);
+  if (!p) return notFound();
+  settings = cat.settings || {};
+  if (shownP !== bare(p) + JSON.stringify(settings)) show(p);
+  related(cat, p);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.card .pl'); if (!a) return;
+    const n = cat.products.find(x => x.i === new URL(a.href).searchParams.get('id'));
+    try { sessionStorage.setItem('nomand_p', JSON.stringify({p: n, s: settings})); } catch (err) {}
+  });
+}).catch(() => { if (!shownP) notFound(); });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
