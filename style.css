@@ -317,7 +317,7 @@ ol.steps-adm a{color:var(--gold-2);text-decoration:underline}
 .crumbs{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--dim);margin-bottom:30px;letter-spacing:.04em}
 .crumbs a{color:var(--muted)}.crumbs a:hover{color:var(--gold-2)}
 .pdp-in{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:64px;align-items:start}
-.pdp-in[aria-busy="true"] .pdp-info{opacity:.4}
+
 .gal{position:relative;position:sticky;top:96px}
 .gal-main{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--pedestal);aspect-ratio:4/5;outline-offset:4px}
 .gal-main::-webkit-scrollbar{display:none}
