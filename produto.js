@@ -41,7 +41,7 @@ $('#yr').textContent = new Date().getFullYear();
 
 const GENERIC = {
   perfumaria: 'Fragrância original, selecionada pela curadoria Nomand Store. Consulte volumes, concentrações e disponibilidade pelo WhatsApp.',
-  eletronicos: 'Produto original e lacrado. Confirme modelo, cor, capacidade e garantia diretamente com a nossa equipe.',
+  eletronicos: 'Confirme modelo, cor, capacidade e garantia diretamente com a nossa equipe.',
   bolsas: 'Peça original, selecionada pela curadoria Nomand Store. Consulte cores, tamanhos e disponibilidade pelo WhatsApp.',
 };
 const genericDesc = p => GENERIC[p.c] || `Peça original ${p.b}, selecionada pela curadoria Nomand Store. Consulte cores, tamanhos e disponibilidade pelo WhatsApp.`;

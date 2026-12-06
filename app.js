@@ -107,6 +107,12 @@ function render(keep) {
   $$('#grid .card').forEach(el => io ? io.observe(el) : el.classList.add('in'));
   $('#moreBtn').dataset.wa = `Olá, Nomand Store! Procuro um produto de ${c.t} que não encontrei no site: `;
 }
+/* ao abrir um produto, guarda o ponto da vitrine para o botão Voltar */
+const BACK = 'nomand_back';
+document.addEventListener('click', e => { if (e.target.closest('.card .pl')) try { sessionStorage.setItem(BACK, JSON.stringify({cur, sub, q, shown, y: scrollY})); } catch (err) {} });
+/* não deixa #seção no endereço: senão, ao reabrir, o site começaria no meio */
+addEventListener('hashchange', () => { if (location.hash && location.hash !== '#admin') history.replaceState(null, '', location.pathname); });
+
 window.NOMAND.render = () => { renderStatic(); render(true); };
 
 $('#tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) { cur = t.dataset.tab; sub = ''; q = ''; $('#q').value = ''; render(); } });
@@ -150,10 +156,15 @@ $('#secret').addEventListener('click', () => {
 $('#yr').textContent = new Date().getFullYear();
 fetch('catalog.json?v=' + Date.now()).then(r => r.json()).then(data => {
   window.NOMAND.catalog = data;
-  const qs = new URLSearchParams(location.search);
-  if (qs.get('c') && CATS.some(c => c.id === qs.get('c'))) { cur = qs.get('c'); sub = qs.get('s') || ''; q = qs.get('q') || ''; $('#q').value = q; }
-  renderStatic(); render();
-  if (qs.get('c') && location.hash === '#vitrine') { const go = () => $('#vitrine').scrollIntoView(); requestAnimationFrame(go); setTimeout(go, 400); if (document.readyState !== 'complete') addEventListener('load', go, {once: true}); }
+  const E = window.NM_ENTRY || {}, qs = new URLSearchParams(E.search || '');
+  let back = null;
+  try { back = E.back ? JSON.parse(sessionStorage.getItem(BACK)) : null; sessionStorage.removeItem(BACK); } catch (e) {}
+  if (back) { ({cur, sub, q, shown} = back); $('#q').value = q; }
+  else if (CATS.some(c => c.id === qs.get('c'))) { cur = qs.get('c'); sub = qs.get('s') || ''; q = qs.get('q') || ''; $('#q').value = q; }
+  renderStatic(); render(!!back);
+  const target = !back && E.inside && /^#[a-z]+$/.test(E.hash || '') ? $(E.hash) : null;
+  if (back) scrollTo({top: back.y, behavior: 'instant'});
+  else if (target) target.scrollIntoView({behavior: 'instant'});
   if (location.hash === '#admin') openAdmin();
 }).catch(() => { $('#grid').innerHTML = '<p class="empty">Não foi possível carregar a vitrine. Atualize a página.</p>'; });
 track('view');
