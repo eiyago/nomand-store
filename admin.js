@@ -91,7 +91,7 @@ el.innerHTML = `
     <div class="box">
       <h3>WhatsApp da loja</h3>
       <p class="hint">Número com código do país e DDD, só dígitos. Ex.: 5511999998888</p>
-      <form class="form" id="waForm" style="max-width:420px"><label>Número<input id="waIn" inputmode="numeric" placeholder="5511999998888"></label><button class="btn btn-ghost">Salvar número</button></form>
+      <form class="form" id="waForm" style="max-width:420px"><label>Número principal (todos os botões)<input id="waIn" inputmode="numeric" placeholder="5511999998888"></label><label>Segundo número (opcional)<input id="waIn2" inputmode="numeric" placeholder="5511999998888"></label><button class="btn btn-ghost">Salvar número</button></form>
     </div>
     <div class="box">
       <h3>Chave de acesso</h3>
@@ -237,11 +237,12 @@ function renderMetrics() {
 
 /* configurações */
 $('#waIn').value = (data.settings || {}).whatsapp || '';
+$('#waIn2').value = (data.settings || {}).whatsapp2 || '';
 $('#waForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#waIn').value.replace(/\D/g, '');
   if (v.length < 10) { toast('Número incompleto. Use DDI + DDD + número.', true); return; }
-  data.settings = data.settings || {}; data.settings.whatsapp = v; mark(); preview(); toast('Número salvo. Publique para ir ao ar.');
+  data.settings = data.settings || {}; data.settings.whatsapp = v; data.settings.whatsapp2 = $('#waIn2').value.replace(/\D/g, ''); mark(); preview(); toast('Número salvo. Publique para ir ao ar.');
 });
 $('#keyForm').addEventListener('submit', async e => {
   e.preventDefault();

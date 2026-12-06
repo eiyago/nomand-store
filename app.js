@@ -18,6 +18,15 @@ const S = () => window.NOMAND.catalog;
 const waNumber = () => (S().settings.whatsapp || '').replace(/\D/g, '');
 const waLink = text => 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(text);
 
+/* números de contato: principal e segundo atendimento */
+const fmtTel = n => n.startsWith('55') && n.length === 13 ? `+55 ${n.slice(2, 4)} ${n.slice(4, 9)}-${n.slice(9)}` : n.startsWith('595') ? `+595 ${n.slice(3, 6)} ${n.slice(6)}` : '+' + n;
+function fillContacts(st, text) {
+  const n1 = (st.whatsapp || '').replace(/\D/g, ''), n2 = (st.whatsapp2 || '').replace(/\D/g, '');
+  document.querySelectorAll('.n1').forEach(e => e.textContent = n1 ? fmtTel(n1) : '');
+  document.querySelectorAll('.n2').forEach(e => e.textContent = n2 ? fmtTel(n2) : '');
+  document.querySelectorAll('.wa2').forEach(a => { a.hidden = !n2; a.href = 'https://wa.me/' + n2 + '?text=' + encodeURIComponent(text || 'Olá, Nomand Store!'); });
+}
+
 /* --- métricas locais --- */
 const KEY = 'nomand_metrics_v1';
 const M = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {views:0, wa:0, prod:{}, req:[], src:{}}; } catch (e) { return {views:0, wa:0, prod:{}, req:[], src:{}}; } };
@@ -64,6 +73,7 @@ const card = (p, cls = '') => {
 };
 
 function renderStatic() {
+  fillContacts(S().settings || {});
   const nav = CATS.map(c => `<li><a href="#vitrine" data-go="${c.id}">${c.t}</a></li>`).join('');
   $('#menu').innerHTML = nav;
   $('#footCats').innerHTML = '<li class="eyebrow" style="margin-bottom:6px">Vitrine</li>' + nav;

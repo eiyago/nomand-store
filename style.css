@@ -376,3 +376,8 @@ ol.steps-adm a{color:var(--gold-2);text-decoration:underline}
 }
 .gal-nav[hidden],.gal-count[hidden]{display:none}
 @media (max-width:860px){.gal-main{aspect-ratio:1/1}}
+
+.wa2[hidden]{display:none}
+.pdp-cta-note .wa2{display:block;margin-top:8px;padding:6px 0;font-size:14.5px;color:var(--gold-2);text-decoration:underline}
+.pdp-cta-note .wa2[hidden]{display:none}
+.n1,.n2{white-space:nowrap}

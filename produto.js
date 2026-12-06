@@ -14,6 +14,15 @@ const waNumber = () => (settings.whatsapp || '').replace(/\D/g, '');
 const waLink = text => 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(text);
 const pageUrl = () => location.origin + location.pathname + '?id=' + encodeURIComponent(id);
 
+/* números de contato: principal e segundo atendimento */
+const fmtTel = n => n.startsWith('55') && n.length === 13 ? `+55 ${n.slice(2, 4)} ${n.slice(4, 9)}-${n.slice(9)}` : n.startsWith('595') ? `+595 ${n.slice(3, 6)} ${n.slice(6)}` : '+' + n;
+function fillContacts(st, text) {
+  const n1 = (st.whatsapp || '').replace(/\D/g, ''), n2 = (st.whatsapp2 || '').replace(/\D/g, '');
+  document.querySelectorAll('.n1').forEach(e => e.textContent = n1 ? fmtTel(n1) : '');
+  document.querySelectorAll('.n2').forEach(e => e.textContent = n2 ? fmtTel(n2) : '');
+  document.querySelectorAll('.wa2').forEach(a => { a.hidden = !n2; a.href = 'https://wa.me/' + n2 + '?text=' + encodeURIComponent(text || 'Olá, Nomand Store!'); });
+}
+
 /* métricas (mesmas chaves da vitrine) */
 const KEY = 'nomand_metrics_v1';
 function track(kind, data = {}) {
@@ -84,7 +93,7 @@ function waText(p) {
     (color ? ` (cor ${color[1]})` : '') + (size ? `, tamanho ${size}` : '') +
     `.\nVi no site: ${pageUrl()}\nPoderia me passar disponibilidade, prazo de entrega e orçamento?`;
 }
-function setWa(p) { const a = $('#pWa'); a.href = waLink(waText(p)); a.dataset.p = p.b + ' — ' + p.n; a.dataset.src = 'pagina-produto'; $('#waFloat').href = a.href; $('#waFloat').dataset.p = a.dataset.p; }
+function setWa(p) { const a = $('#pWa'); a.href = waLink(waText(p)); a.dataset.p = p.b + ' — ' + p.n; a.dataset.src = 'pagina-produto'; $('#waFloat').href = a.href; $('#waFloat').dataset.p = a.dataset.p; $('#pWa2').href = 'https://wa.me/' + (settings.whatsapp2 || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(waText(p)); }
 
 function notFound() {
   $('#pdp').removeAttribute('aria-busy');
@@ -99,6 +108,7 @@ Promise.all([
   fetch('d/' + shard(id) + '.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})),
 ]).then(([cat, det]) => {
   settings = cat.settings || {};
+  fillContacts(settings);
   const p = cat.products.find(x => x.i === id);
   if (!p) return notFound();
   const d = det[id] || {};
