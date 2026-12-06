@@ -9,7 +9,7 @@
   const ctx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tilt = -0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
-  let W = 0, R = 0, dpr = 1, rot = -0.9, last = 0, running = false, visible = true;
+  let W = 0, R = 0, dpr = 1, rot = +(cv.dataset.rot || -0.9), last = 0, running = false, visible = true;
 
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -29,7 +29,7 @@
     const s = ctx.createRadialGradient(c - R * .35, c - R * .4, R * .1, c, c, R);
     s.addColorStop(0, '#1a1712'); s.addColorStop(1, '#070706');
     ctx.fillStyle = s; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
-    const r0 = Math.max(.7, R / 260);
+    const r0 = Math.max(.45, R / 260);
     for (let i = 0; i < N; i++) {
       const lo = lon[i] + rot;
       const x0 = cl[i] * Math.sin(lo), y0 = sl[i], z0 = cl[i] * Math.cos(lo);
