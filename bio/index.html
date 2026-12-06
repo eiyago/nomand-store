@@ -58,11 +58,11 @@ h1 em{display:block;color:var(--gold-2)}
   <h1>Faça já <em>o seu pedido.</em></h1>
   <p class="lead"><b>Entregamos em todo o Brasil.</b>Moda, bolsas, perfumaria e Apple.</p>
 
-  <a class="buy" id="buy" href="https://wa.me/595984143591?text=Ol%C3%A1%2C%20Nomand%20Store!%20Vim%20pelo%20Instagram%20e%20quero%20fazer%20um%20pedido%3A%20"><svg aria-hidden="true"><use id="buyIco" href="#i-wa"/></svg><span id="buyTxt">Pedir pelo WhatsApp</span></a>
+  <a class="buy" id="buy" href="https://wa.me/5584994514071?text=Ol%C3%A1%2C%20Nomand%20Store!%20Vim%20pelo%20Instagram%20e%20quero%20fazer%20um%20pedido%3A%20"><svg aria-hidden="true"><use id="buyIco" href="#i-wa"/></svg><span id="buyTxt">Pedir pelo WhatsApp</span></a>
 
-  <a class="link" id="buy2" href="https://wa.me/5584994514071?text=Ol%C3%A1%2C%20Nomand%20Store!%20Vim%20pelo%20Instagram%20e%20quero%20fazer%20um%20pedido%3A%20">
+  <a class="link" id="buy2" style="display:none" href="https://wa.me/5584994514071?text=Ol%C3%A1%2C%20Nomand%20Store!%20Vim%20pelo%20Instagram%20e%20quero%20fazer%20um%20pedido%3A%20">
     <svg aria-hidden="true"><use href="#i-wa"/></svg>
-    <span><b>WhatsApp Brasil</b><small id="tel2">+55 84 99451-4071</small></span>
+    <span><b>Segundo WhatsApp</b><small id="tel2">+55 84 99451-4071</small></span>
     <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
   </a>
   <a class="link" href="../index.html">
@@ -90,8 +90,7 @@ fetch('../catalog.json', {headers: {Range: 'bytes=0-1023'}, cache: 'no-store'}).
   const set = (id, n) => { const a = document.getElementById(id); a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + n); };
   const a = num('whatsapp'), b = num('whatsapp2');
   if (a) set('buy', a);
-  if (b) { set('buy2', b); if (b !== '5584994514071') document.getElementById('tel2').textContent = '+' + b; }
-  else if (b === '') document.getElementById('buy2').style.display = 'none';
+  if (b) { set('buy2', b); document.getElementById('buy2').style.display = ''; document.getElementById('tel2').textContent = '+' + b; }
 }).catch(() => {});
 </script>
 <script src="../globe-dots.js" defer></script>
