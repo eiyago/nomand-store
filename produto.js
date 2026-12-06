@@ -192,3 +192,6 @@ window.NM_CAT.then(cat => {
   });
 }).catch(() => { if (!shownP) notFound(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* no celular, o botão redondo some enquanto o botão principal está na tela */
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => document.getElementById('waFloat').classList.toggle('off', e.isIntersecting)).observe(document.getElementById('pWa'));

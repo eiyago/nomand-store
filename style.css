@@ -443,3 +443,4 @@ a,button,input,select,label{touch-action:manipulation}
 
 /* o que fica abaixo da vitrine só é calculado quando chega perto da tela */
 #vitrine ~ section, .pdp ~ section:not([hidden]), footer{content-visibility:auto;contain-intrinsic-size:auto 700px}
+@media(max-width:900px){.wa-float{transition:opacity .15s,visibility .15s}.wa-float.off{opacity:0;visibility:hidden;pointer-events:none}}

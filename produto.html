@@ -10,7 +10,7 @@
 (function () {
   var id = new URLSearchParams(location.search).get('id') || '', h = 0;
   for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  window.NM_DET = fetch('d/' + (h % 48) + '.json?v=20261206e').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  window.NM_DET = fetch('d/' + (h % 48) + '.json?v=20261206f').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
   window.NM_CAT = fetch('catalog.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
 })();
 </script>
@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261206e">
+<link rel="stylesheet" href="style.css?v=20261206f">
 <link rel="preconnect" href="https://www.saxdepartment.com">
 </head>
 <body class="pdp-page">
@@ -130,6 +130,6 @@
   <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor" stroke="none"/></g></symbol>
 </svg>
 
-<script src="produto.js?v=20261206e" defer></script>
+<script src="produto.js?v=20261206f" defer></script>
 </body>
 </html>
