@@ -50,6 +50,8 @@ el.innerHTML = `
             <label>Nome do produto<input name="n" required placeholder="Ex.: iPhone 18 Pro 256GB · Silver"></label>
           </div>
         </div>
+        <label>Descrição (opcional)<textarea name="d" placeholder="Detalhes que aparecem na página do produto: material, cores, capacidade, notas olfativas…"></textarea></label>
+        <label class="chk"><input type="checkbox" name="e"> Importação sob encomenda (prazo de entrega maior)</label>
         <button class="btn btn-gold" type="submit">Adicionar à vitrine</button>
       </form>
     </div>
@@ -58,7 +60,7 @@ el.innerHTML = `
   <div class="pane" data-pane="list">
     <div class="box">
       <h3>Produtos <span id="aCount" style="color:var(--muted);font-size:18px"></span></h3>
-      <p class="hint">Troque a categoria pelo seletor ou remova com ×. Novos aparecem em destaque.</p>
+      <p class="hint">Troque a categoria pelo seletor, marque “Encomenda” nos itens importados sob encomenda ou remova com ×.</p>
       <div class="tools" style="margin-bottom:16px">
         <label class="search"><input id="aQ" type="search" placeholder="Buscar marca ou nome"></label>
         <select id="aCat" class="chip" style="padding:12px 14px;background:var(--bg)"><option value="">Todas as categorias</option>${CATS.map(c => `<option value="${c.id}">${c.t}</option>`).join('')}</select>
@@ -170,7 +172,7 @@ $('#addForm').addEventListener('submit', e => {
   const id = 'u' + Date.now().toString(36);
   const path = `img/u/${id}.jpg`;
   pending.set(path, photo.split(',')[1]);
-  data.products.unshift({ i: id, c: f.get('c'), s: (f.get('s') || '').trim(), b: f.get('b').trim(), n: f.get('n').trim(), m: path, _new: true, _preview: photo });
+  data.products.unshift({ i: id, c: f.get('c'), s: (f.get('s') || '').trim(), b: f.get('b').trim(), n: f.get('n').trim(), m: path, ...(f.get('d')?.trim() ? { d: f.get('d').trim() } : {}), ...(f.get('e') ? { e: 1 } : {}), _new: true, _preview: photo });
   e.target.reset(); $('#drop').querySelector('img')?.remove(); photo = null; fillLists();
   mark(); toast('Produto adicionado. Toque em “Publicar” para ir ao ar.');
   preview();
@@ -185,7 +187,7 @@ function renderList() {
   $('#aList').innerHTML = items.slice(0, apage).map(p => `<div class="arow ${p._new ? 'new' : ''}" data-id="${esc(p.i)}">
     <img src="${esc(p._preview || p.m)}" alt="" loading="lazy">
     <div><b>${esc(p.b)}</b><span>${esc(p.n)}</span>${p.s ? `<span style="color:var(--dim)"> · ${esc(p.s)}</span>` : ''}</div>
-    <select aria-label="Categoria">${CATS.map(c => `<option value="${c.id}" ${c.id === p.c ? 'selected' : ''}>${c.t}</option>`).join('')}</select>
+    <div class="acol"><select aria-label="Categoria">${CATS.map(c => `<option value="${c.id}" ${c.id === p.c ? 'selected' : ''}>${c.t}</option>`).join('')}</select><label class="chk sm"><input type="checkbox" class="enc" ${p.e ? 'checked' : ''}> Encomenda</label></div>
     <button class="del" aria-label="Remover">×</button></div>`).join('');
   $('#aMore').parentElement.hidden = apage >= items.length;
 }
@@ -194,7 +196,9 @@ $('#aCat').addEventListener('change', e => { acat = e.target.value; apage = 60; 
 $('#aMore').addEventListener('click', () => { apage += 120; renderList(); });
 $('#aList').addEventListener('change', e => {
   const row = e.target.closest('.arow'); const p = data.products.find(x => x.i === row.dataset.id);
-  if (p) { p.c = e.target.value; mark(); preview(); toast('Categoria alterada.'); }
+  if (!p) return;
+  if (e.target.classList.contains('enc')) { if (e.target.checked) p.e = 1; else delete p.e; mark(); preview(); toast(e.target.checked ? 'Marcado como sob encomenda.' : 'Marcado como pronta entrega.'); return; }
+  p.c = e.target.value; mark(); preview(); toast('Categoria alterada.');
 });
 $('#aList').addEventListener('click', e => {
   if (!e.target.closest('.del')) return;

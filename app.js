@@ -52,10 +52,12 @@ const byCat = id => S().products.filter(p => p.c === id);
 const card = (p, cls = '') => {
   const label = p.b + ' — ' + p.n;
   return `<article class="card ${cls}">
-    <div class="ph">${p.s ? `<span class="tag">${esc(p.s)}</span>` : ''}<img src="${esc(p.m)}" alt="${esc(p.b + ' ' + p.n)}" loading="lazy" decoding="async"></div>
-    <div class="meta">
+    <a class="pl" href="produto.html?id=${encodeURIComponent(p.i)}">
+      <div class="ph">${p.e ? '<span class="tag enc">Sob encomenda</span>' : p.s ? `<span class="tag">${esc(p.s)}</span>` : ''}<img src="${esc(p.m)}" alt="${esc(p.b + ' ' + p.n)}" loading="lazy" decoding="async"></div>
       <span class="b">${esc(p.b)}</span>
       <h4>${esc(p.n)}</h4>
+    </a>
+    <div class="meta">
       <a class="cta" data-p="${esc(label)}" href="${waLink(`Olá, Nomand Store! Tenho interesse em: ${label}. Poderia me passar disponibilidade e orçamento?`)}">Consultar<span class="lg"> disponibilidade</span> ${arrow}</a>
     </div>
   </article>`;
@@ -148,7 +150,10 @@ $('#secret').addEventListener('click', () => {
 $('#yr').textContent = new Date().getFullYear();
 fetch('catalog.json?v=' + Date.now()).then(r => r.json()).then(data => {
   window.NOMAND.catalog = data;
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('c') && CATS.some(c => c.id === qs.get('c'))) { cur = qs.get('c'); sub = qs.get('s') || ''; q = qs.get('q') || ''; $('#q').value = q; }
   renderStatic(); render();
+  if (qs.get('c') && location.hash === '#vitrine') { const go = () => $('#vitrine').scrollIntoView(); requestAnimationFrame(go); setTimeout(go, 400); if (document.readyState !== 'complete') addEventListener('load', go, {once: true}); }
   if (location.hash === '#admin') openAdmin();
 }).catch(() => { $('#grid').innerHTML = '<p class="empty">Não foi possível carregar a vitrine. Atualize a página.</p>'; });
 track('view');
